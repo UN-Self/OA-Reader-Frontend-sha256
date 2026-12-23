@@ -1,0 +1,11 @@
+# OA-Reader 前端 Web Swarm 栈
+# 部署：Arcane Swarm Stack → Git Sync 本文件，所有节点都可部署
+services:
+  web:
+    image: ghcr.io/un-self/oa-reader-web:latest
+    ports:
+      - "8080:80"
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
