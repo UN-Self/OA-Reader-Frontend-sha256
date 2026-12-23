@@ -1,18 +1,16 @@
 import { useCallback, useMemo, useState } from 'react';
 
+import { useArticleDetail } from '@/hooks/use-article-detail';
 import type { Article, ArticleDetail } from '@/types/article';
 import {
-  fetchArticleDetail,
   fetchArticlesPage,
   fetchTodayArticles,
 } from '@/services/articles';
 import {
   clearPaginationState,
-  getCachedArticleDetail,
   getCachedArticlesByDate,
   getTodayDateString,
   pruneArticleCache,
-  setCachedArticleDetail,
   setCachedArticlesByDate,
   setPaginationState,
 } from '@/storage/article-storage';
@@ -36,9 +34,7 @@ export function useArticles(token?: string | null) {
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [activeArticle, setActiveArticle] = useState<Article | null>(null);
-  const [activeDetail, setActiveDetail] = useState<ArticleDetail | null>(null);
-  const [sheetVisible, setSheetVisible] = useState(false);
+  const { activeArticle, activeDetail, sheetVisible, openArticle: showDetail, closeArticle } = useArticleDetail(token);
   const [readIds, setReadIds] = useState<Record<number, boolean>>({});
   const [nextBeforeDate, setNextBeforeDate] = useState<string | null>(null);
   const [nextBeforeId, setNextBeforeId] = useState<number | null>(null);
@@ -177,31 +173,11 @@ export function useArticles(token?: string | null) {
 
   const openArticle = useCallback(
     async (article: Article) => {
-      setActiveArticle(article);
-      setSheetVisible(true);
       setReadIds((prev) => ({ ...prev, [article.id]: true }));
-      const cachedDetail = await getCachedArticleDetail(article.id);
-      if (cachedDetail) {
-        setActiveDetail(cachedDetail);
-        return;
-      }
-      setActiveDetail(null);
-      try {
-        const detail = await fetchArticleDetail(article.id, token);
-        setActiveDetail(detail);
-        await setCachedArticleDetail(detail);
-      } catch {
-        setActiveDetail(null);
-      }
+      await showDetail(article);
     },
-    [token]
+    [showDetail]
   );
-
-  const closeArticle = useCallback(() => {
-    setSheetVisible(false);
-    setActiveArticle(null);
-    setActiveDetail(null);
-  }, []);
 
   const markAllRead = useCallback(() => {
     setReadIds((prev) => {

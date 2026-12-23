@@ -10,9 +10,9 @@ export default function Html({ children }: PropsWithChildren) {
         <title>OA Reader - 校内OA通知助手</title>
         <meta
           name="description"
-          content="实时获取校内OA系统通知，AI智能摘要，便捷查阅。支持文章搜索、AI问答、个性化推送。"
+          content="实时获取校内OA系统通知，智能摘要，个性化推荐，便捷查阅。"
         />
-        <meta name="keywords" content="OA,校园通知,OA助手,智能摘要,AI问答" />
+        <meta name="keywords" content="OA,校园通知,OA助手,智能摘要,个性化推荐" />
 
         <meta
           name="viewport"

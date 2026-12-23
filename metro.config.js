@@ -16,4 +16,37 @@ config.maxWorkers =
       ? 1
       : 2;
 
+// maxWorkers 只限制转换任务，静态 Web 打包的缓存 I/O 仍需单独限制。
+if (process.platform === 'win32') {
+  const maxCacheOperations = 32;
+  let activeOperations = 0;
+  const waiting = [];
+
+  async function limitCacheOperation(operation) {
+    if (activeOperations >= maxCacheOperations) {
+      await new Promise((resolve) => waiting.push(resolve));
+    } else {
+      activeOperations += 1;
+    }
+
+    try {
+      return await operation();
+    } finally {
+      const next = waiting.shift();
+      if (next) {
+        next();
+      } else {
+        activeOperations -= 1;
+      }
+    }
+  }
+
+  for (const store of config.cacheStores) {
+    const get = store.get.bind(store);
+    const set = store.set.bind(store);
+    store.get = (key) => limitCacheOperation(() => get(key));
+    store.set = (key, value) => limitCacheOperation(() => set(key, value));
+  }
+}
+
 module.exports = config;

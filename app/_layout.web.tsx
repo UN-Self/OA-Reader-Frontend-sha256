@@ -7,6 +7,7 @@ import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native
 import { useEffect, useState } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import 'react-native-reanimated';
 import { Asset } from 'expo-asset';
 
@@ -30,8 +31,8 @@ export default function RootLayout() {
       meta.content = content;
     };
 
-    setMeta('description', '实时获取校内OA系统通知，AI智能摘要，便捷查阅。支持文章搜索、AI问答、个性化推送。');
-    setMeta('keywords', 'OA,校园通知,OA助手,智能摘要,AI问答');
+    setMeta('description', '实时获取校内OA系统通知，智能摘要，个性化推荐，便捷查阅。');
+    setMeta('keywords', 'OA,校园通知,OA助手,智能摘要,个性化推荐');
 
     // iOS Web Clip（添加到主屏幕后全屏打开）
     setMeta('apple-mobile-web-app-capable', 'yes');
@@ -135,7 +136,6 @@ export default function RootLayout() {
 
     const first = segments[0];
     const inLogin = first === 'login';
-    const inTabs = first === '(tabs)';
 
     if (!token && !inLogin) {
       router.replace('/login');
@@ -158,25 +158,27 @@ export default function RootLayout() {
   }
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <View style={styles.appShell}>
-        <View style={styles.appFrame}>
-          <Stack initialRouteName="login">
-            <Stack.Screen name="login" options={{ headerShown: false }} />
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            <Stack.Screen
-              name="modal"
-              options={{
-                presentation: 'modal',
-                title: 'Modal',
-                headerShown: true
-              }}
-            />
-          </Stack>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+        <View style={styles.appShell}>
+          <View style={styles.appFrame}>
+            <Stack initialRouteName="login">
+              <Stack.Screen name="login" options={{ headerShown: false }} />
+              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+              <Stack.Screen
+                name="modal"
+                options={{
+                  presentation: 'modal',
+                  title: 'Modal',
+                  headerShown: true
+                }}
+              />
+            </Stack>
+          </View>
         </View>
-      </View>
-      <StatusBar style="auto" />
-    </ThemeProvider>
+        <StatusBar style="auto" />
+      </ThemeProvider>
+    </GestureHandlerRootView>
   );
 }
 

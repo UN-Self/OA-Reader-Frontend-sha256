@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { BlurView } from 'expo-blur';
-import { Gear, House, Sparkle } from 'phosphor-react-native';
+import { Gear, House, ListBullets } from 'phosphor-react-native';
 
 import { shadows } from '@/constants/shadows';
 import type { Palette } from '@/constants/palette';
@@ -9,16 +9,16 @@ import { BOTTOM_DOCK_LAYOUT } from '@/constants/layout-metrics';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { usePalette } from '@/hooks/use-palette';
 
-type DockTab = 'home' | 'ai' | 'settings';
+type DockTab = 'home' | 'all' | 'settings';
 
 type BottomDockProps = {
   activeTab: DockTab;
   onHome: () => void;
-  onAi: () => void;
+  onAll: () => void;
   onSettings: () => void;
 };
 
-export function BottomDock({ activeTab, onHome, onAi, onSettings }: BottomDockProps) {
+export function BottomDock({ activeTab, onHome, onAll, onSettings }: BottomDockProps) {
   const colorScheme = useColorScheme() ?? 'light';
   const palette = usePalette();
   const styles = useMemo(() => createStyles(palette), [palette]);
@@ -26,14 +26,17 @@ export function BottomDock({ activeTab, onHome, onAi, onSettings }: BottomDockPr
   const activeStyle =
     activeTab === 'home'
       ? styles.dockButtonHome
-      : activeTab === 'ai'
-        ? styles.dockButtonAi
+      : activeTab === 'all'
+        ? styles.dockButtonAll
         : styles.dockButtonSettings;
 
   return (
     <View style={styles.dockWrap}>
       <BlurView intensity={60} tint={colorScheme === 'dark' ? 'dark' : 'light'} style={styles.dock}>
         <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="推荐"
+          accessibilityState={{ selected: activeTab === 'home' }}
           style={[styles.dockButton, activeTab === 'home' && activeStyle]}
           onPress={onHome}
         >
@@ -44,16 +47,22 @@ export function BottomDock({ activeTab, onHome, onAi, onSettings }: BottomDockPr
           />
         </Pressable>
         <Pressable
-          style={[styles.dockButton, activeTab === 'ai' && activeStyle]}
-          onPress={onAi}
+          accessibilityRole="button"
+          accessibilityLabel="全部 OA"
+          accessibilityState={{ selected: activeTab === 'all' }}
+          style={[styles.dockButton, activeTab === 'all' && activeStyle]}
+          onPress={onAll}
         >
-          <Sparkle
+          <ListBullets
             size={22}
-            color={activeTab === 'ai' ? palette.gold500 : palette.stone400}
-            weight={activeTab === 'ai' ? 'fill' : 'bold'}
+            color={activeTab === 'all' ? palette.gold500 : palette.stone400}
+            weight={activeTab === 'all' ? 'fill' : 'bold'}
           />
         </Pressable>
         <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="个人中心"
+          accessibilityState={{ selected: activeTab === 'settings' }}
           style={[styles.dockButton, activeTab === 'settings' && activeStyle]}
           onPress={onSettings}
         >
@@ -101,7 +110,7 @@ function createStyles(colors: Palette) {
     backgroundColor: colors.imperial50,
     ...shadows.glowImperial,
   },
-  dockButtonAi: {
+  dockButtonAll: {
     backgroundColor: colors.gold50,
     ...shadows.glowGold,
   },

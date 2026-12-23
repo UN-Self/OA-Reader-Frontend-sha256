@@ -1,5 +1,5 @@
 import type { Article, ArticleDetail, RelatedArticle, PaginatedArticlesResponse } from '@/types/article';
-import { buildAuthHeaders, getApiBaseUrl } from '@/services/api';
+import { authenticatedFetch, buildAuthHeaders, getApiBaseUrl } from '@/services/api';
 
 export async function fetchArticles(token?: string | null) {
   const data = await fetchTodayArticles(token);
@@ -89,9 +89,10 @@ async function fetchArticlesCountFallback(token?: string | null) {
   return null;
 }
 
-export async function fetchArticleDetail(id: number, token?: string | null) {
-  const resp = await fetch(`${getApiBaseUrl()}/articles/${id}`, {
+export async function fetchArticleDetail(id: number, token?: string | null, signal?: AbortSignal) {
+  const resp = await authenticatedFetch(`${getApiBaseUrl()}/articles/${id}`, {
     headers: buildAuthHeaders(token),
+    signal,
   });
   if (!resp.ok) {
     throw new Error('article detail fetch failed');

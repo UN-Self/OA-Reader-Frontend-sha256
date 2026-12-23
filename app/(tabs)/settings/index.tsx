@@ -41,7 +41,7 @@ import { useUserProfile } from '@/hooks/use-user-profile';
 import { setAuthToken } from '@/hooks/use-auth-token';
 import { clearAllArticleCache } from '@/storage/article-storage';
 import { clearAuthStorage } from '@/storage/auth-storage';
-import { clearChatHistory } from '@/storage/chat-storage';
+import { removeItem } from '@/storage/universal-storage';
 import { getThemePreference, setThemePreference, type ThemePreference } from '@/storage/theme-storage';
 import { disableNotifications } from '@/notifications/notification-task';
 import { setNotificationsEnabled } from '@/notifications/notification-storage';
@@ -167,7 +167,7 @@ export default function SettingsScreen() {
   const handleLogout = useCallback(async () => {
     await clearAuthStorage();
     resetFavorites();
-    await clearChatHistory();
+    await removeItem('ai_chat_history.v1');
     await clearAllArticleCache();
     await setAuthToken(null);
     await setNotificationsEnabled(false);
@@ -438,7 +438,7 @@ export default function SettingsScreen() {
       <BottomDock
         activeTab="settings"
         onHome={() => router.navigate('/(tabs)')}
-        onAi={() => router.navigate('/(tabs)/explore')}
+        onAll={() => router.navigate('/(tabs)/all')}
         onSettings={() => undefined}
       />
     </SafeAreaView>
